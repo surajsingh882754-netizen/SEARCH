@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Search</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: #fff;
+      color: #202124;
+    }
+    .home, .results {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .home {
+      justify-content: center;
+    }
+    .logo {
+      font-size: 64px;
+      margin-bottom: 30px;
+    }
+    .search-box {
+      width: 500px;
+      max-width: 90%;
+    }
+    input[type="text"] {
+      width: 100%;
+      padding: 14px 20px;
+      font-size: 16px;
+      border-radius: 24px;
+      border: 1px solid #dcdcdc;
+      outline: none;
+    }
+    input[type="text"]:focus {
+      box-shadow: 0 1px 6px rgba(32,33,36,.28);
+    }
+    .btn {
+      margin-top: 20px;
+      padding: 10px 22px;
+      border: none;
+      background: #f8f9fa;
+      font-size: 14px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .btn:hover {
+      border: 1px solid #dadce0;
+    }
+    .results {
+      display: none;
+      align-items: flex-start;
+      padding: 20px;
+    }
+    .top {
+      width: 100%;
+      max-width: 700px;
+    }
+    .result {
+      margin: 20px 0;
+    }
+    .result a {
+      font-size: 18px;
+      color: #1a0dab;
+      text-decoration: none;
+    }
+    .result a:hover {
+      text-decoration: underline;
+    }
+    .url {
+      color: #006621;
+      font-size: 14px;
+    }
+    .desc {
+      font-size: 14px;
+      color: #545454;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HOME PAGE -->
+  <div class="home" id="home">
+    <div class="logo">Search</div>
+    <div class="search-box">
+      <input type="text" id="query" placeholder="Search the web...">
+    </div>
+    <button class="btn" onclick="doSearch()">Search</button>
+  </div>
+
+  <!-- RESULTS PAGE -->
+  <div class="results" id="resultsPage">
+    <div class="top">
+      <input type="text" id="queryTop" onkeydown="if(event.key==='Enter'){fetchResults(this.value)}">
+      <div id="results">Loading...</div>
+    </div>
+  </div>
+
+<script>
+  // 🔑 YAHAN APNI DETAILS DALO
+  const API_KEY = "AIzaSyAKiPo_t2HGwGyCGHn1leBo9zybXqilHg0";
+  const CX = "<script async src="https://cse.google.com/cse.js?cx=d55bce5c569c74eaa">
+</script>
+<div class="gcse-search"></div>";
+
+  function doSearch() {
+    const q = document.getElementById("query").value.trim();
+    if (!q) return;
+    document.getElementById("home").style.display = "none";
+    document.getElementById("resultsPage").style.display = "flex";
+    document.getElementById("queryTop").value = q;
+    fetchResults(q);
+  }
+
+  function fetchResults(q) {
+    const resDiv = document.getElementById("results");
+    resDiv.innerHTML = "Loading...";
+    fetch(`https://www.googleapis.com/customsearch/v1?q=${encodeURIComponent(q)}&key=${API_KEY}&cx=${CX}`)
+      .then(res => res.json())
+      .then(data => {
+        if (!data.items) {
+          resDiv.innerHTML = "No results found";
+          return;
+        }
+        resDiv.innerHTML = "";
+        data.items.forEach(item => {
+          resDiv.innerHTML += `
+            <div class="result">
+              <a href="${item.link}" target="_blank">${item.title}</a>
+              <div class="url">${item.displayLink}</div>
+              <div class="desc">${item.snippet}</div>
+            </div>
+          `;
+        });
+      })
+      .catch(() => {
+        resDiv.innerHTML = "Error loading results";
+      });
+  }
+</script>
+
+</body>
+</html>
